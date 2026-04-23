@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Made In Nepal — Authentic Nepali Food, Clothing and Handicrafts Store"
+    />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Made In Nepal</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+  <button class="snav-btn" onclick="scrollTo('clothing');setActive(this)">👘 Clothing</button>
+  <button class="snav-btn" onclick="scrollTo('handicrafts');setActive(this)">🏺 Handicrafts</button>
+  <button class="snav-btn" onclick="scrollTo('weapons');setActive(this)">⚔️ Khukuri</button>
+  <button class="snav-btn" onclick="scrollTo('handmade');setActive(this)">🧵 Handmade</button>
+</div>
+
+<!-- FOOD SECTION -->
+<div class="shop-section" id="food">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Straight from Nepal</div>
+      <div class="section-title">Nepali Food & Snacks</div>
+    </div>
+    <div class="section-icon">🍜</div>
+  </div>
+  <div class="product-grid" id="foodGrid"></div>
+</div>
+
+<!-- CLOTHING SECTION -->
+<div class="shop-section" id="clothing">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Wear Nepal</div>
+      <div class="section-title">Clothing & Textiles</div>
+    </div>
+    <div class="section-icon">👘</div>
+  </div>
+  <div class="product-grid" id="clothingGrid"></div>
+</div>
+
+<!-- HANDICRAFTS SECTION -->
+<div class="shop-section" id="handicrafts">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Ancient Craft</div>
+      <div class="section-title">Thangka & Singing Bowls</div>
+    </div>
+    <div class="section-icon">🏺</div>
+  </div>
+  <div class="product-grid" id="handicraftsGrid"></div>
+</div>
+
+<!-- KHUKURI SECTION -->
+<div class="shop-section" id="weapons" style="background:var(--lb)">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Legendary Blade</div>
+      <div class="section-title">Khukuri Knives</div>
+    </div>
+    <div class="section-icon">⚔️</div>
+  </div>
+  <div class="product-grid" id="weaponsGrid"></div>
+</div>
+
+<!-- HANDMADE SECTION -->
+<div class="shop-section" id="handmade">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Made by Hand</div>
+      <div class="section-title">Handmade Treasures</div>
+    </div>
+    <div class="section-icon">🧵</div>
+  </div>
+  <div class="product-grid" id="handmadeGrid"></div>
+</div>
+
+<div class="features">
+  <div><div class="feature-icon">🏔</div><div class="feature-title">100% Authentic</div><div class="feature-text">Everything sourced directly from Nepali makers</div></div>
+  <div><div class="feature-icon">📦</div><div class="feature-title">Worldwide Shipping</div><div class="feature-text">Fast delivery from Kathmandu to your door</div></div>
+  <div><div class="feature-icon">♻️</div><div class="feature-title">Eco Packaged</div><div class="feature-text">All orders packed in sustainable materials</div></div>
+  <div><div class="feature-icon">🤝</div><div class="feature-title">Artisan Direct</div><div class="feature-text">Your purchase supports Nepali families directly</div></div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="overlay" onclick="maybeClose(event)">
+  <div class="detail-panel">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div class="detail-img-wrap">
+      <div class="detail-skel" id="dSkel"></div>
+      <img id="detailImg" src="" alt="" onload="this.style.opacity=1;document.getElementById('dSkel').style.display='none'"/>
+    </div>
+    <div class="detail-info">
+      <div class="detail-tag" id="dTag"></div>
+      <h2 class="detail-title" id="dTitle"></h2>
+      <div class="detail-price" id="dPrice"></div>
+      <p class="detail-desc" id="dDesc"></p>
+      <div class="detail-origin">🇳🇵 Handcrafted / Produced in Nepal</div>
+      <div class="size-label" id="dSizeLabel">Select Variant</div>
+      <div class="sizes" id="dSizes"></div>
+      <button class="add-btn" onclick="addToCart()">Add to Cart</button>
+      <button class="wish-btn">♡ &nbsp;Save to Wishlist</button>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay-bg" id="cartOverlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-header"><h2>Your Bag</h2><button class="close-cart" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="subtotal-row"><span class="subtotal-label">Subtotal</span><span class="subtotal-val" id="cartSubtotal">$0</span></div>
+    <div class="free-ship" id="freeShipMsg"></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+    <button class="continue-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const data={
+  food:[
+    {id:'f1',name:'Wai Wai Noodles (Pack of 30)',cat:'Food',price:12,tag:'Fan Favourite',
+     img:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500&q=70&auto=format&fit=crop',
+     sizes:['Chicken','Veg','Masala','Mixed Pack'],
+     desc:'Nepal\'s most iconic instant noodles — Wai Wai. Crispy, spicy and loved across the world. Each pack is bursting with authentic Nepali spice mix. A true taste of home.'},
+    {id:'f2',name:'Churpie — Himalayan Hard Cheese',cat:'Food',price:9,tag:'Traditional',
+     img:'https://images.unsplash.com/photo-1606914469633-bd45513bb727?w=500&q=70&auto=format&fit=crop',
+     sizes:['50g Soft','100g Hard','200g Extra Hard'],
+     desc:'Churpie (also called Chhurpi) is a traditional Himalayan hard cheese made from Yak or Cow milk. Smoky, salty and chewy — the ultimate Nepali snack. Popular worldwide as a dog chew and human snack alike.'},
+    {id:'f3',name:'Nepali Milk Current Biscuits',cat:'Food',price:5,tag:'Classic',
+     img:'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&q=70&auto=format&fit=crop',
+     sizes:['Pack of 6','Pack of 12','Bulk 30 Pack'],
+     desc:'The legendary Current (Krunch) biscuit — a staple of every Nepali household. Crunchy, milky and lightly sweet. Perfect with a cup of masala tea. A nostalgic taste of Nepal.'},
+    {id:'f4',name:'Himalayan Honey — Raw & Wild',cat:'Food',price:14,tag:'Premium',
+     img:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&q=70&auto=format&fit=crop',
+     sizes:['250g','500g','1kg'],
+     desc:'Wild honey harvested from cliff-hanging hives in the Himalayan forests by the Gurung tribe. Raw, unfiltered and packed with medicinal properties. One of the world\'s rarest honeys.'},
+    {id:'f5',name:'Nepali Masala Tea Mix',cat:'Food',price:7,tag:'',
+     img:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=70&auto=format&fit=crop',
+     sizes:['50g Tin','100g Tin','250g Bag'],
+     desc:'A warming blend of Ilam black tea with cardamom, ginger, cinnamon and cloves. The perfect cup of Nepali chiya. Simply add milk and sugar and enjoy.'},
+    {id:'f6',name:'Timur Pepper (Szechuan Salt)',cat:'Food',price:6,tag:'Rare',
+     img:'https://images.unsplash.com/photo-1532336414038-cf19250c5757?w=500&q=70&auto=format&fit=crop',
+     sizes:['25g','50g','100g'],
+     desc:'Timur pepper — Nepal\'s own Szechuan pepper. Tingling, citrusy and aromatic. A key ingredient in Nepali momos and dal bhat. Hard to find outside Nepal.'},
+  ],
+  clothing:[
+    {id:'c1',name:'Pashmina Shawl',cat:'Clothing',price:29,tag:'Bestseller',
+     img:'https://images.unsplash.com/photo-1599839575638-a0d5e14b3eaf?w=500&q=70&auto=format&fit=crop',
+     sizes:['Natural White','Charcoal','Dusty Rose','Forest Green'],
+     desc:'Pure Nepali Pashmina hand-loomed in Kathmandu. Incredibly soft, warm and lightweight. Available in classic and vibrant colors. A wardrobe staple loved globally.'},
+    {id:'c2',name:'Dhaka Fabric Kurta',cat:'Clothing',price:22,tag:'Handwoven',
+     img:'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=500&q=70&auto=format&fit=crop',
+     sizes:['S','M','L','XL','XXL'],
+     desc:'Traditional Dhaka woven kurta crafted in Terhathum district. Vibrant geometric patterns on fine cotton. A beautiful blend of cultural tradition and everyday comfort.'},
+    {id:'c3',name:'Nepali Felt Wool Slippers',cat:'Clothing',price:12,tag:'Cozy',
+     img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&q=70&auto=format&fit=crop',
+     sizes:['EU 36-37','EU 38-39','EU 40-41','EU 42-43','EU 44-45'],
+     desc:'Hand-felted slippers made from 100% Himalayan wool. Naturally warm, soft underfoot, and durable. Available in earthy tones. A beloved Nepali craft worn across the Himalayas.'},
+    {id:'c4',name:'Hand-Knit Wool Sweater',cat:'Clothing',price:35,tag:'New',
+     img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&q=70&auto=format&fit=crop',
+     sizes:['XS','S','M','L','XL'],
+     desc:'Chunky knit sweater made from pure Himalayan wool by women artisans in Pokhara. Geometric patterns inspired by ancient Newari design. Warm, durable and one-of-a-kind.'},
+  ],
+  handicrafts:[
+    {id:'h1',name:'Hand-Painted Thangka',cat:'Handicrafts',price:65,tag:'Handmade',
+     img:'https://images.unsplash.com/photo-1621888810753-bb38d7ca0b3b?w=500&q=70&auto=format&fit=crop',
+     sizes:['Small 30×40cm','Medium 50×70cm','Large 80×100cm'],
+     desc:'Traditional Buddhist Thangka painted on cotton canvas with natural mineral pigments and 24K gold accents. A spiritual artwork used for meditation and prayer, blessed by monks in Kathmandu.'},
+    {id:'h2',name:'Singing Bowl Set',cat:'Handicrafts',price:28,tag:'Popular',
+     img:'https://images.unsplash.com/photo-1545389336-cf090694435e?w=500&q=70&auto=format&fit=crop',
+     sizes:['4 inch','6 inch','8 inch'],
+     desc:'Seven-metal singing bowl handcrafted in Bhaktapur. Includes a wooden striker and silk cushion. The resonant tone is used in meditation, sound healing and Buddhist rituals.'},
+    {id:'h3',name:'Bronze Buddha Statue',cat:'Handicrafts',price:45,tag:'Iconic',
+     img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=70&auto=format&fit=crop',
+     sizes:['4 inch','6 inch','9 inch','12 inch'],
+     desc:'Lost-wax cast bronze statue from the workshops of Patan — the historic center of Nepalese metalwork for over 1,500 years. 24K gold face. A spiritual centerpiece for any home.'},
+    {id:'h4',name:'Lokta Paper Journal',cat:'Handicrafts',price:8,tag:'',
+     img:'https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=500&q=70&auto=format&fit=crop',
+     sizes:['A5 · 80 pages','A4 · 120 pages'],
+     desc:'Handmade from Lokta bark paper, a Himalayan shrub. Acid-free, durable and eco-friendly. Leather-wrapped cover with hand-stitched binding. A beautiful piece of Nepali tradition.'},
+  ],
+  weapons:[
+    {id:'k1',name:'Standard Khukuri Knife',cat:'Khukuri',price:35,tag:'Traditional',
+     img:'https://images.unsplash.com/photo-1611023257399-bd5b7d265c04?w=500&q=70&auto=format&fit=crop',
+     sizes:['7 inch','9 inch','11 inch'],
+     desc:'The Khukuri — Nepal\'s legendary curved blade and the national knife of Nepal. Used by the famous Gurkha soldiers. Hand-forged from high-carbon steel in Dharan. Comes with a buffalo leather sheath.'},
+    {id:'k2',name:'Decorative Khukuri Set',cat:'Khukuri',price:55,tag:'Collectible',
+     img:'https://images.unsplash.com/photo-1595346034391-a30c8fd1fb36?w=500&q=70&auto=format&fit=crop',
+     sizes:['Set of 2','Set of 3 (with mini blades)'],
+     desc:'An ornamental Khukuri set with hand-carved bone handle and intricate brass fittings. Comes in a wooden display case. A prized collector\'s piece representing Nepal\'s Gurkha heritage.'},
+    {id:'k3',name:'Gurkha Service Khukuri',cat:'Khukuri',price:48,tag:'Premium',
+     img:'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=500&q=70&auto=format&fit=crop',
+     sizes:['10 inch','12 inch'],
+     desc:'Replica of the regulation Khukuri issued to Gurkha soldiers. Forged by the famous Kami blacksmiths of eastern Nepal. Rosewood handle, full-tang blade, and genuine leather scabbard.'},
+  ],
+  handmade:[
+    {id:'m1',name:'Felt Wool Animal Toys',cat:'Handmade',price:8,tag:'Gift',
+     img:'https://images.unsplash.com/photo-1558171813-0f7a23a50b0f?w=500&q=70&auto=format&fit=crop',
+     sizes:['Yak','Snow Leopard','Red Panda','Elephant'],
+     desc:'Adorable hand-felted animals made from 100% Nepali wool by women artisans in Kathmandu. Each one is unique and makes a perfect eco-friendly gift. Safe for children.'},
+    {id:'m2',name:'Handmade Pottery Bowl',cat:'Handmade',price:15,tag:'Artisan',
+     img:'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=500&q=70&auto=format&fit=crop',
+     sizes:['Small','Medium','Large'],
+     desc:'Wheel-thrown pottery by the Prajapati potters of Bhaktapur\'s Pottery Square — a craft practiced for centuries in this ancient city. Natural clay glazed with earthy tones.'},
+    {id:'m3',name:'Dhaka Weave Tote Bag',cat:'Handmade',price:14,tag:'',
+     img:'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=500&q=70&auto=format&fit=crop',
+     sizes:['One Size'],
+     desc:'Handwoven Dhaka fabric tote in vibrant geometric patterns. Strong cotton weave with leather handles. A celebration of Nepali textile craft in a modern, functional design.'},
+    {id:'m4',name:'Beaded Nepali Jewelry Set',cat:'Handmade',price:18,tag:'Popular',
+     img:'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=500&q=70&auto=format&fit=crop',
+     sizes:['Necklace Only','Earrings Only','Full Set'],
+     desc:'Handmade glass bead jewelry using traditional Pote and Tilhari beading techniques from the Kathmandu Valley. Vivid colors and intricate patterns — a true statement piece.'},
+    {id:'m5',name:'Hand-Carved Wooden Frame',cat:'Handmade',price:22,tag:'',
+     img:'https://images.unsplash.com/photo-1582053433976-25c00369fc93?w=500&q=70&auto=format&fit=crop',
+     sizes:['4×6 inch','5×7 inch','8×10 inch'],
+     desc:'Intricately carved photo frame in the Newari woodcraft tradition. Patterns of lotus flowers and peacocks hand-carved by master craftsmen from Bhaktapur. Dark walnut finish.'},
+  ]
+};
+
+let cart=[],activeProduct=null,selectedSize=null;
+
+function renderSection(items,gridId){
+  const g=document.getElementById(gridId);
+  g.innerHTML=items.map(p=>`
+    <div class="product-card" onclick="openDetail('${p.id}')">
+      <div class="product-img">
+        <div class="skeleton"></div>
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none';this.style.opacity=1"/>
+        <button class="quick-add" onclick="event.stopPropagation();quickAdd('${p.id}')">+ Quick Add</button>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-meta">
+          <span class="product-price">$${p.price}</span>
+          ${p.tag?`<span class="product-tag">${p.tag}</span>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function allProducts(){return [...data.food,...data.clothing,...data.handicrafts,...data.weapons,...data.handmade];}
+
+function openDetail(id){
+  const p=allProducts().find(x=>x.id===id);
+  activeProduct=p;selectedSize=null;
+  document.getElementById('dTag').textContent=p.cat+(p.tag?' · '+p.tag:'');
+  document.getElementById('dTitle').textContent=p.name;
+  document.getElementById('dPrice').textContent='$'+p.price;
+  document.getElementById('dDesc').textContent=p.desc;
+  const img=document.getElementById('detailImg');
+  const skel=document.getElementById('dSkel');
+  img.style.opacity=0;skel.style.display='block';
+  img.src=p.img.replace('w=500','w=760');img.alt=p.name;
+  document.getElementById('dSizes').innerHTML=p.sizes.map(s=>`<button class="size-btn" onclick="selectSize('${s}',this)">${s}</button>`).join('');
+  document.getElementById('overlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+
+function selectSize(s,btn){document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedSize=s;}
+function maybeClose(e){if(e.target===document.getElementById('overlay'))closeDetail();}
+function closeDetail(){document.getElementById('overlay').classList.remove('active');document.body.style.overflow='';}
+
+function addToCart(){
+  if(!activeProduct)return;
+  const size=selectedSize||activeProduct.sizes[0];
+  const key=activeProduct.id+'-'+size;
+  const ex=cart.find(i=>i.key===key);
+  if(ex)ex.qty++;
+  else cart.push({key,id:activeProduct.id,name:activeProduct.name,price:activeProduct.price,img:activeProduct.img,size,qty:1});
+  updateCart();closeDetail();showToast('✦ Added — '+activeProduct.name);openCart();
+}
+
+function quickAdd(id){
+  const p=allProducts().find(x=>x.id===id);
+  const key=id+'-'+p.sizes[0];
+  const ex=cart.find(i=>i.key===key);
+  if(ex)ex.qty++;else cart.push({key,id:p.id,name:p.name,price:p.price,img:p.img,size:p.sizes[0],qty:1});
+  updateCart();showToast('✦ Added — '+p.name);
+}
+
+function updateCart(){document.getElementById('cartCount').textContent=cart.reduce((a,i)=>a+i.qty,0);renderCart();}
+
+function renderCart(){
+  const ci=document.getElementById('cartItems'),footer=document.getElementById('cartFooter');
+  if(!cart.length){ci.innerHTML='<div class="cart-empty">Your bag is empty.<br>Explore Nepal\'s finest!</div>';footer.style.display='none';return;}
+  footer.style.display='block';
+  ci.innerHTML=cart.map(i=>`
+    <div class="cart-item">
+      <div class="ci-img"><img src="${i.img}" alt="${i.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover"/></div>
+      <div>
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-size">${i.size}</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${i.key}',-1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${i.key}',1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem('${i.key}')">Remove</button>
+      </div>
+      <div class="ci-price">$${(i.price*i.qty)}</div>
+    </div>`).join('');
+  const total=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  document.getElementById('cartSubtotal').textContent='$'+total;
+  const rem=50-total;
+  document.getElementById('freeShipMsg').textContent=rem>0?`Add $${Math.max(0,rem)} more for free shipping!`:'✦ You qualify for free worldwide shipping!';
+}
+
+function changeQty(key,d){const item=cart.find(i=>i.key===key);if(!item)return;item.qty+=d;if(item.qty<=0)cart=cart.filter(i=>i.key!==key);updateCart();}
+function removeItem(key){cart=cart.filter(i=>i.key!==key);updateCart();}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('cartOverlay').classList.add('open');document.body.style.overflow='hidden';renderCart();}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');document.body.style.overflow='';}
+function checkout(){if(!cart.length)return;const t=cart.reduce((a,i)=>a+i.price*i.qty,0);showToast('🙏 धन्यवाद! Order placed · $'+t);cart=[];updateCart();closeCart();}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
+function scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+function setActive(btn){document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+// Render all sections
+renderSection(data.food,'foodGrid');
+renderSection(data.clothing,'clothingGrid');
+renderSection(data.handicrafts,'handicraftsGrid');
+renderSection(data.weapons,'weaponsGrid');
+renderSection(data.handmade,'handmadeGrid');
+</script>
+</body>
+</html>
